@@ -1,0 +1,81 @@
+COMPOSE := docker compose
+BACKEND := backend
+
+-include .env
+export
+
+POSTGRES_USER ?= navbat
+POSTGRES_DB   ?= navbat
+
+.DEFAULT_GOAL := help
+.PHONY: help env up down restart stop logs ps psql redis-cli db-reset \
+        install sync add run lint format typecheck check test hooks clean
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+
+env: ## Create .env from .env.example (if missing)
+	@test -f .env && echo ".env already exists" || (cp .env.example .env && echo ".env created")
+
+# ---------- Infrastructure (docker) ----------
+
+up: ## Start postgres and redis
+	$(COMPOSE) up -d --wait
+
+down: ## Stop and remove containers
+	$(COMPOSE) down
+
+stop: ## Stop containers without removing them
+	$(COMPOSE) stop
+
+restart: down up ## Restart containers
+
+logs: ## Follow logs (make logs s=postgres)
+	$(COMPOSE) logs -f $(s)
+
+ps: ## Show container status
+	$(COMPOSE) ps
+
+psql: ## Open psql shell
+	$(COMPOSE) exec postgres psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+
+redis-cli: ## Open redis-cli shell
+	$(COMPOSE) exec redis redis-cli
+
+db-reset: ## Remove containers AND volumes (all data is lost)
+	@read -p "Delete all postgres/redis data? [y/N] " ans && [ "$$ans" = "y" ]
+	$(COMPOSE) down -v
+
+# ---------- Backend (uv) ----------
+
+install: sync ## Alias for sync
+
+sync: ## Install backend dependencies
+	cd $(BACKEND) && uv sync
+
+add: ## Add backend dependency (make add p=fastapi)
+	cd $(BACKEND) && uv add $(p)
+
+run: ## Run backend
+	cd $(BACKEND) && uv run navbat
+
+lint: ## Lint backend with ruff
+	cd $(BACKEND) && uv run ruff check .
+
+format: ## Format backend with ruff
+	cd $(BACKEND) && uv run ruff format . && uv run ruff check --fix .
+
+typecheck: ## Type-check backend with mypy
+	cd $(BACKEND) && uv run mypy
+
+check: lint typecheck test ## Lint + typecheck + tests
+
+test: ## Run backend tests
+	cd $(BACKEND) && uv run pytest
+
+hooks: ## Install pre-commit git hooks
+	cd $(BACKEND) && uv run pre-commit install -c ../.pre-commit-config.yaml
+
+clean: ## Remove python caches
+	find $(BACKEND) -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -rf {} +
