@@ -23,6 +23,7 @@ class ErrorCode(StrEnum):
     # --- request / protocol ---
     BAD_REQUEST = "BAD_REQUEST"
     VALIDATION_ERROR = "VALIDATION_ERROR"
+    INVALID_CURSOR = "INVALID_CURSOR"
     UNAUTHORIZED = "UNAUTHORIZED"
     FORBIDDEN = "FORBIDDEN"
     NOT_FOUND = "NOT_FOUND"
@@ -42,6 +43,7 @@ class ErrorCode(StrEnum):
 ERROR_TITLES: dict[ErrorCode, str] = {
     ErrorCode.BAD_REQUEST: "Bad request",
     ErrorCode.VALIDATION_ERROR: "Request validation failed",
+    ErrorCode.INVALID_CURSOR: "Invalid pagination cursor",
     ErrorCode.UNAUTHORIZED: "Authentication required",
     ErrorCode.FORBIDDEN: "Access denied",
     ErrorCode.NOT_FOUND: "Resource not found",

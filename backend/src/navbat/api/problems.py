@@ -40,6 +40,7 @@ _RESERVED = frozenset({"type", "title", "status", "detail", "instance", "code"})
 # ---------------------------------------------------------------------------
 HTTP_STATUS_BY_CODE: dict[ErrorCode, HTTPStatus] = {
     ErrorCode.BAD_REQUEST: HTTPStatus.BAD_REQUEST,  # 400
+    ErrorCode.INVALID_CURSOR: HTTPStatus.BAD_REQUEST,  # 400
     ErrorCode.UNAUTHORIZED: HTTPStatus.UNAUTHORIZED,  # 401
     ErrorCode.FORBIDDEN: HTTPStatus.FORBIDDEN,  # 403
     ErrorCode.NOT_FOUND: HTTPStatus.NOT_FOUND,  # 404
