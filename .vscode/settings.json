@@ -1,0 +1,53 @@
+{
+  // ---------- Python interpreter (uv venv) ----------
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+
+  // ---------- Pylance: autocomplete & imports ----------
+  "python.languageServer": "Pylance",
+  "python.analysis.extraPaths": ["${workspaceFolder}/backend/src"],
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.indexing": true,
+  "python.analysis.inlayHints.functionReturnTypes": true,
+  "python.analysis.inlayHints.variableTypes": false,
+  "python.analysis.inlayHints.callArgumentNames": "partial",
+  "python.analysis.diagnosticMode": "openFilesOnly",
+
+  // ---------- Ruff: lint + format on save ----------
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    },
+    "editor.rulers": [100]
+  },
+  "ruff.nativeServer": "on",
+  "ruff.configuration": "${workspaceFolder}/backend/pyproject.toml",
+
+  // ---------- Mypy ----------
+  "mypy-type-checker.cwd": "${workspaceFolder}/backend",
+  "mypy-type-checker.args": ["--config-file=${workspaceFolder}/backend/pyproject.toml"],
+  "mypy-type-checker.importStrategy": "fromEnvironment",
+
+  // ---------- Tests (pytest) ----------
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.cwd": "${workspaceFolder}/backend",
+  "python.testing.pytestArgs": ["tests"],
+
+  // ---------- Env ----------
+  "python.envFile": "${workspaceFolder}/.env",
+
+  // ---------- Files ----------
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/.mypy_cache": true
+  },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true
+}

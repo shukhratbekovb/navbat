@@ -57,8 +57,11 @@ sync: ## Install backend dependencies
 add: ## Add backend dependency (make add p=fastapi)
 	cd $(BACKEND) && uv add $(p)
 
-run: ## Run backend
-	cd $(BACKEND) && uv run navbat
+HOST ?= 127.0.0.1
+PORT ?= 8000
+
+run: ## Run backend with autoreload (make run PORT=8080)
+	cd $(BACKEND) && uv run uvicorn navbat.main:app --reload --host $(HOST) --port $(PORT)
 
 lint: ## Lint backend with ruff
 	cd $(BACKEND) && uv run ruff check .

@@ -8,15 +8,13 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "asyncpg>=0.32.0",
     "fastapi>=0.168.4",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
 ]
-
-[project.scripts]
-navbat = "navbat:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
@@ -85,7 +83,38 @@ quote-style = "double"
 
 [tool.mypy]
 python_version = "3.11"
-strict = true
-plugins = ["pydantic.mypy"]
 mypy_path = "src"
-packages = ["navbat"]
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+
+# strictness
+strict = true
+warn_unreachable = true
+enable_error_code = [
+    "ignore-without-code",   # require `# type: ignore[code]`
+    "redundant-expr",
+    "truthy-bool",
+    "possibly-undefined",
+    "explicit-override",
+]
+
+# output
+pretty = true
+show_error_codes = true
+show_column_numbers = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false        # tests/fixtures may skip annotations
+disallow_incomplete_defs = false
+
+# Libraries without type hints: add here instead of `# type: ignore`
+# [[tool.mypy.overrides]]
+# module = ["some_lib.*"]
+# ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true       # unknown kwargs in Model(...) are errors
+init_typed = true              # Model(...) args are type-checked
+warn_required_dynamic_aliases = true
