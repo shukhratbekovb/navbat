@@ -25,6 +25,7 @@ dev = [
     "faker>=40.83.0",
     "fakeredis>=2.42.0",
     "httpx>=0.29.0",
+    "import-linter>=2.18",
     "mypy>=2.5.0",
     "polyfactory>=3.5.0",
     "pre-commit>=4.7.0",
@@ -118,3 +119,50 @@ disallow_incomplete_defs = false
 init_forbid_extra = true       # unknown kwargs in Model(...) are errors
 init_typed = true              # Model(...) args are type-checked
 warn_required_dynamic_aliases = true
+
+# ---------- Architecture contracts (import-linter) ----------
+[tool.importlinter]
+root_package = "navbat"
+include_external_packages = true
+
+# 1. App layers: main (composition root) -> domain modules -> core.
+#    `:` = modules on one level may import each other (via public.py, see contract 2).
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "Layers: main -> modules -> core"
+type = "layers"
+layers = [
+    "navbat.main",
+    "navbat.admin",
+    "navbat.accounts : navbat.booking : navbat.catalog : navbat.notifications : navbat.payments : navbat.scheduling",
+    "navbat.core",
+]
+
+# 2. Modules talk to each other only through their public.py.
+#    Any import of another module's internals breaks this contract.
+[[tool.importlinter.contracts]]
+id = "public-api"
+name = "Modules are independent except via public.py"
+type = "independence"
+modules = [
+    "navbat.accounts",
+    "navbat.admin",
+    "navbat.booking",
+    "navbat.catalog",
+    "navbat.notifications",
+    "navbat.payments",
+    "navbat.scheduling",
+]
+ignored_imports = [
+    "navbat.** -> navbat.*.public",
+]
+# modules are still empty, so the rule may match nothing yet
+unmatched_ignored_imports_alerting = "none"
+
+# 3. Core is framework-agnostic: no web / DB drivers here.
+[[tool.importlinter.contracts]]
+id = "core-pure"
+name = "Core does not depend on web framework"
+type = "forbidden"
+source_modules = ["navbat.core"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn"]

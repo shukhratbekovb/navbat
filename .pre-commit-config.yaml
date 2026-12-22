@@ -31,3 +31,9 @@ repos:
         language: system
         files: ^backend/.*\.py$
         pass_filenames: false
+      - id: import-linter
+        name: import-linter
+        entry: bash -c 'cd backend && uv run lint-imports'
+        language: system
+        files: ^backend/.*\.(py|toml)$
+        pass_filenames: false

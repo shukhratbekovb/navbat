@@ -9,7 +9,7 @@ POSTGRES_DB   ?= navbat
 
 .DEFAULT_GOAL := help
 .PHONY: help env up down restart stop logs ps psql redis-cli db-reset \
-        install sync add run lint format typecheck check test hooks clean
+        install sync add run lint format typecheck imports check test hooks clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -72,7 +72,10 @@ format: ## Format backend with ruff
 typecheck: ## Type-check backend with mypy
 	cd $(BACKEND) && uv run mypy
 
-check: lint typecheck test ## Lint + typecheck + tests
+imports: ## Check architecture contracts (import-linter)
+	cd $(BACKEND) && uv run lint-imports
+
+check: lint typecheck imports test ## Lint + typecheck + import contracts + tests
 
 test: ## Run backend tests
 	cd $(BACKEND) && uv run pytest
