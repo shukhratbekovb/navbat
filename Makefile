@@ -9,7 +9,7 @@ POSTGRES_DB   ?= navbat
 
 .DEFAULT_GOAL := help
 .PHONY: help env up down restart stop logs ps psql redis-cli db-reset \
-        install sync add run lint format typecheck imports check test hooks clean
+        install sync add run lint format typecheck imports check test test-unit test-integration hooks clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -79,6 +79,12 @@ check: lint typecheck imports test ## Lint + typecheck + import contracts + test
 
 test: ## Run backend tests
 	cd $(BACKEND) && uv run pytest
+
+test-unit: ## Run only unit tests (no Docker needed)
+	cd $(BACKEND) && uv run pytest -m "not integration"
+
+test-integration: ## Run only integration tests (needs Docker)
+	cd $(BACKEND) && uv run pytest -m integration
 
 hooks: ## Install pre-commit git hooks
 	cd $(BACKEND) && uv run pre-commit install -c ../.pre-commit-config.yaml
