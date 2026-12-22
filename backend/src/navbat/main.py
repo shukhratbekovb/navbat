@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from navbat.api.problems import PROBLEM_RESPONSES, install_problem_handlers
 from navbat.core.db import dispose_engine, get_engine
 
 HEALTH_DB_TIMEOUT = 2  # seconds
@@ -19,7 +20,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Navbat API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Navbat API",
+        version="0.1.0",
+        lifespan=lifespan,
+        responses=PROBLEM_RESPONSES,
+    )
+    install_problem_handlers(app)
 
     @app.get("/health")
     async def health() -> JSONResponse:

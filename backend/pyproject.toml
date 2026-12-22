@@ -131,10 +131,11 @@ include_external_packages = true
 #    `:` = modules on one level may import each other (via public.py, see contract 2).
 [[tool.importlinter.contracts]]
 id = "layers"
-name = "Layers: main -> modules -> core"
+name = "Layers: main -> api -> modules -> core"
 type = "layers"
 layers = [
     "navbat.main",
+    "navbat.api",  # HTTP adapters shared by the app (error handlers, ...)
     "navbat.admin",
     "navbat.accounts : navbat.booking : navbat.catalog : navbat.notifications : navbat.payments : navbat.scheduling",
     "navbat.core",
