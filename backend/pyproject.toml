@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "alembic[tz]>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.4",
     "pydantic>=2.14.4",
@@ -87,7 +88,7 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
-files = ["src", "tests"]
+files = ["src", "tests", "migrations"]
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 
@@ -169,3 +170,26 @@ name = "Core does not depend on web framework"
 type = "forbidden"
 source_modules = ["navbat.core"]
 forbidden_modules = ["fastapi", "starlette", "uvicorn"]
+
+# ---------- Migrations (Alembic) ----------
+# DB URL is NOT here: env.py takes it from navbat settings (DATABASE_URL).
+[tool.alembic]
+script_location = "%(here)s/migrations"
+# 20261223_1530_ab12cd34ef56_create_bookings.py: sorted by time in the file list
+file_template = "%%(year)d%%(month).2d%%(day).2d_%%(hour).2d%%(minute).2d_%%(rev)s_%%(slug)s"
+prepend_sys_path = ["."]
+timezone = "UTC"
+truncate_slug_length = 40
+
+# Format and lint every generated migration.
+[[tool.alembic.post_write_hooks]]
+name = "ruff_fix"
+type = "module"
+module = "ruff"
+options = "check --fix --quiet REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_format"
+type = "module"
+module = "ruff"
+options = "format --quiet REVISION_SCRIPT_FILENAME"

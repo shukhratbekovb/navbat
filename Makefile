@@ -9,10 +9,11 @@ POSTGRES_DB   ?= navbat
 
 .DEFAULT_GOAL := help
 .PHONY: help env up down restart stop logs ps psql redis-cli db-reset \
-        install sync add run lint format typecheck imports check test test-unit test-integration hooks clean
+        install sync add run lint format typecheck imports check test test-unit test-integration hooks clean \
+        migrate migration migrate-down migrate-history migrate-check
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
 env: ## Create .env from .env.example (if missing)
@@ -88,6 +89,24 @@ test-integration: ## Run only integration tests (needs Docker)
 
 hooks: ## Install pre-commit git hooks
 	cd $(BACKEND) && uv run pre-commit install -c ../.pre-commit-config.yaml
+
+# ---------- Migrations (Alembic) ----------
+
+migrate: ## Apply all migrations (upgrade head)
+	cd $(BACKEND) && uv run alembic upgrade head
+
+migration: ## Autogenerate migration from models (make migration m="create bookings")
+	@test -n "$(m)" || (echo 'Usage: make migration m="describe change"' && exit 1)
+	cd $(BACKEND) && uv run alembic revision --autogenerate -m "$(m)"
+
+migrate-down: ## Roll back one migration
+	cd $(BACKEND) && uv run alembic downgrade -1
+
+migrate-history: ## Show migration history
+	cd $(BACKEND) && uv run alembic history --verbose
+
+migrate-check: ## Fail if models differ from migrations
+	cd $(BACKEND) && uv run alembic check
 
 clean: ## Remove python caches
 	find $(BACKEND) -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -rf {} +
