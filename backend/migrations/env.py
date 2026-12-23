@@ -3,8 +3,9 @@
 * DB URL comes from navbat settings (DATABASE_URL), never from alembic.ini.
 * Models are discovered automatically: every `navbat.<module>.models`
   (module or package) is imported, so autogenerate sees all tables.
-* A caller (e.g. tests) may pass an existing connection via
-  `config.attributes["connection"]`; otherwise an engine is created here.
+* A caller may pass `config.attributes["connection"]`: a sync Connection
+  or an AsyncEngine (pytest-alembic does both). Otherwise an engine is
+  created here from settings.
 """
 
 import asyncio
@@ -16,7 +17,7 @@ from typing import Any
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 import navbat
 from navbat.core.db import Base
@@ -70,21 +71,27 @@ def do_run_migrations(connection: Connection) -> None:
         context.run_migrations()
 
 
-async def run_async_migrations() -> None:
+async def run_async_migrations(engine: AsyncEngine) -> None:
+    async with engine.connect() as connection:
+        await connection.run_sync(do_run_migrations)
+
+
+async def run_with_own_engine() -> None:
     engine = create_async_engine(str(get_settings().database_url), poolclass=pool.NullPool)
     try:
-        async with engine.connect() as connection:
-            await connection.run_sync(do_run_migrations)
+        await run_async_migrations(engine)
     finally:
         await engine.dispose()
 
 
 def run_migrations_online() -> None:
-    connection = config.attributes.get("connection")
-    if connection is not None:
-        do_run_migrations(connection)
+    connectable = config.attributes.get("connection")
+    if connectable is None:
+        asyncio.run(run_with_own_engine())
+    elif isinstance(connectable, AsyncEngine):
+        asyncio.run(run_async_migrations(connectable))  # caller owns and disposes the engine
     else:
-        asyncio.run(run_async_migrations())
+        do_run_migrations(connectable)  # already a sync Connection
 
 
 if context.is_offline_mode():

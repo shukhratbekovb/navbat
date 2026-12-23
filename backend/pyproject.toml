@@ -31,6 +31,7 @@ dev = [
     "polyfactory>=3.5.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "pytest-alembic>=0.13.2",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
@@ -44,10 +45,12 @@ pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"  # share one loop with session-scoped DB engine
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --test-alembic"
 markers = [
     "integration: tests that need real postgres/redis (make up)",
 ]
+# pytest-alembic: built-in migration tests, bound to the integration conftest
+pytest_alembic_tests_path = "tests/integration/conftest.py"
 
 [tool.coverage.run]
 source = ["src/navbat"]

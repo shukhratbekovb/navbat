@@ -20,6 +20,14 @@ from navbat.main import create_app
 POSTGRES_IMAGE = "postgres:17-alpine"  # keep in sync with docker-compose.yml
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    # pytest-alembic tests run against real Postgres: treat them as integration,
+    # so `make test-unit` (-m "not integration") skips them.
+    for item in items:
+        if item.get_closest_marker("alembic"):
+            item.add_marker(pytest.mark.integration)
+
+
 @pytest.fixture(scope="session")
 def postgres_container() -> Iterator[PostgresContainer]:
     with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as container:
